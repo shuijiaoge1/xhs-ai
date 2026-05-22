@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "灵墨AI · 素材采集",
+  "version": "1.0",
+  "description": "在小红书笔记页面一键拆解爆款逻辑：自动抓取、AI拆解钩子/结构/公式、保存到灵墨AI草稿箱",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["*://*.xiaohongshu.com/*", "http://localhost:3000/*", "http://8.136.181.162:3000/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "采集到灵墨AI",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.xiaohongshu.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

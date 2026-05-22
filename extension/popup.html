@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>灵墨AI 采集</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 400px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9fafb; }
+    .header { background: linear-gradient(135deg, #ff2e4c, #ff6b81); color: white; padding: 14px 20px; text-align: center; }
+    .header h2 { font-size: 16px; font-weight: 700; }
+    .header p { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .body { padding: 16px 20px; min-height: 200px; }
+    .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+    .badge-green { background: #d1fae5; color: #059669; }
+    .badge-yellow { background: #fef3c7; color: #d97706; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .btn { width: 100%; padding: 10px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-primary { background: #ff2e4c; color: white; }
+    .btn-primary:hover { background: #e02640; }
+    .btn-primary:disabled { background: #fca5a5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; font-size: 11px; }
+    .btn-outline { background: white; color: #6b7280; border: 1px solid #d1d5db; }
+    .btn-outline:hover { background: #f3f4f6; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input-row input { flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; }
+    .status { font-size: 12px; text-align: center; padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
+    .status-loading { background: #eff6ff; color: #2563eb; }
+    .status-success { background: #ecfdf5; color: #059669; }
+    .status-error { background: #fef2f2; color: #dc2626; }
+    .info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .label { font-size: 12px; color: #6b7280; font-weight: 500; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .result-card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-top: 12px; }
+    .result-card h3 { font-size: 13px; font-weight: 600; color: #ff2e4c; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .result-card .content { font-size: 12px; color: #374151; line-height: 1.7; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+    .result-card .section-title { font-size: 11px; font-weight: 600; color: #6b7280; margin: 10px 0 4px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-row .btn { flex: 1; }
+    .help-text { font-size: 11px; color: #9ca3af; margin-top: 6px; line-height: 1.5; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 6px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>灵墨AI · 一键拆解</h2>
+    <p>在小红书笔记页面，一键拆解爆款逻辑</p>
+  </div>
+  <div class="body">
+    <!-- Setup -->
+    <div class="section active" id="section-setup">
+      <p class="help-text" style="margin-bottom:12px;">首次使用需要连接你的灵墨AI账号：</p>
+      <div style="background:white;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px;">
+        <p style="font-size:12px;color:#374151;margin-bottom:6px;">1. 打开灵墨AI网页版并登录</p>
+        <p style="font-size:12px;color:#374151;margin-bottom:6px;">2. 导航栏点<strong style="color:#ff2e4c;">「复制Token」</strong></p>
+        <p style="font-size:12px;color:#374151;">3. 粘贴到下方输入框</p>
+      </div>
+      <div class="input-row">
+        <input type="password" id="token-input" placeholder="粘贴你的Token..." />
+      </div>
+      <button class="btn btn-primary" id="save-token-btn">🔗 连接灵墨AI</button>
+      <div id="setup-status"></div>
+    </div>
+
+    <!-- Main -->
+    <div class="section" id="section-main">
+      <div class="info-row">
+        <span class="label">当前页面</span>
+        <span class="badge" id="page-badge">检测中...</span>
+      </div>
+      <div style="background:white;border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:12px;max-height:80px;overflow-y:auto;">
+        <span style="font-size:11px;color:#9ca3af;" id="preview-hint">点击下方按钮，AI 自动拆解当前笔记</span>
+      </div>
+      <button class="btn btn-primary" id="analyze-btn">🔬 一键拆解爆款逻辑</button>
+      <div id="status"></div>
+
+      <!-- Results -->
+      <div id="results-area"></div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-outline btn-sm" id="draft-btn" style="display:none">📥 保存到草稿箱</button>
+        <button class="btn btn-outline btn-sm" id="reset-btn">🔌 断开连接</button>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
